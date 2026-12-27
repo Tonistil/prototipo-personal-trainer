@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b3b39">
+<title>Gm Personal — Protótipo demonstrativo</title>
+<meta name="description" content="Protótipo demonstrativo de PWA para personal trainers. Dados ilustrativos, cobrança simulada.">
+<style>
+:root{
+  --bg:#f4f7f6; --card:#ffffff; --ink:#14201e; --muted:#5c6f6b;
+  --brand:#0b3b39; --brand2:#0e7a6d; --accent:#ffb703; --line:#dce6e3;
+  --ok:#12805c; --danger:#b3261e; --radius:18px;
+  --shadow:0 10px 28px rgba(11,59,57,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+a{color:var(--brand2)}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px 96px}
+@media(min-width:760px){.wrap{max-width:860px}}
+
+/* Aviso de protótipo */
+.proto-banner{position:sticky;top:0;z-index:50;background:var(--accent);color:#3a2a00;text-align:center;
+  font-weight:700;font-size:.86rem;padding:9px 14px;letter-spacing:.01em}
+
+/* Cabeçalho */
+header.top{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:26px 0 30px;border-radius:0 0 26px 26px}
+header.top .wrap{padding-bottom:0}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:24px;flex:0 0 auto}
+.logo h1{margin:0;font-size:1.45rem;letter-spacing:.01em}
+.logo p{margin:2px 0 0;color:#cfe8e3;font-size:.92rem}
+.session{margin-top:16px;display:none;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 12px}
+.session.show{display:flex}
+.session b{display:block}
+.session span{color:#cfe8e3;font-size:.85rem}
+.btn{border:0;border-radius:999px;padding:11px 18px;font-weight:700;background:var(--brand2);color:#fff;transition:transform .08s ease,opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn.secondary{background:#e7efec;color:var(--brand)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);padding:8px 14px}
+.btn.warn{background:var(--accent);color:#3a2a00}
+.btn.block{width:100%}
+.btn.small{padding:8px 13px;font-size:.9rem}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+
+/* Cartões e seções */
+section.view{display:none;margin-top:20px}
+section.view.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:1.18rem}
+.card h3{margin:0 0 6px;font-size:1.02rem}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.tag{display:inline-block;background:#e3f2ee;color:var(--brand);border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700}
+.tag.illus{background:#fff3d6;color:#7a5200}
+.tag.paid{background:#e3f2ee;color:var(--ok)}
+
+/* Escolha de perfil */
+.profile-grid{display:grid;gap:14px;margin-top:14px}
+@media(min-width:620px){.profile-grid{grid-template-columns:1fr 1fr}}
+.profile-card{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.profile-card:hover{border-color:var(--brand2)}
+.profile-card .icon{font-size:34px}
+.profile-card h3{margin:10px 0 4px;font-size:1.15rem}
+.profile-card p{margin:0;color:var(--muted);font-size:.93rem}
+
+/* Listas */
+.student{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.student:last-child{border-bottom:0;padding-bottom:2px}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--brand2),#35b5a2);color:#fff;display:grid;place-items:center;font-weight:800;flex:0 0 auto}
+.student .grow{flex:1;min-width:0}
+.student b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress{height:8px;background:#e7efec;border-radius:999px;overflow:hidden;margin-top:6px}
+.progress>i{display:block;height:100%;background:var(--brand2);border-radius:999px}
+
+/* Galeria / exercícios */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:650;color:var(--brand)}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.ex-grid{display:grid;gap:12px}
+@media(min-width:620px){.ex-grid{grid-template-columns:1fr 1fr}}
+.ex{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#0e7a6d,#0b3b39);display:grid;place-items:center;color:#fff}
+.thumb.alt1{background:linear-gradient(135deg,#14635a,#35b5a2)}
+.thumb.alt2{background:linear-gradient(135deg,#7a5200,#ffb703);color:#3a2a00}
+.thumb.alt3{background:linear-gradient(135deg,#274156,#4a7fa5)}
+.thumb .play{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--brand);display:grid;place-items:center;font-size:20px;border:0;box-shadow:var(--shadow)}
+.thumb .dur{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.62);color:#fff;border-radius:8px;padding:2px 8px;font-size:.78rem;font-weight:700}
+.thumb .cat{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.92);color:var(--brand);border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:800}
+.ex-body{padding:13px 14px}
+.ex-body h4{margin:0 0 3px;font-size:1rem}
+.ex-body p{margin:0;color:var(--muted);font-size:.88rem}
+.ex-actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+
+/* Montagem de treino */
+.field{margin:12px 0}
+.field label{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px}
+.field input,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.workout-item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fbfdfc}
+.workout-item .num{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;flex:0 0 auto}
+.workout-item .grow{flex:1;min-width:0}
+.workout-item b{display:block}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:10px;width:36px;height:36px;display:grid;place-items:center;color:var(--danger);font-weight:800}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
+.notice{background:#eef7f4;border:1px solid #cfe6de;border-radius:14px;padding:13px 14px;font-size:.92rem}
+.notice.warn{background:#fff8e6;border-color:#f2ddab}
+
+/* Evolução */
+.bars{display:flex;align-items:flex-end;gap:10px;height:130px;padding-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+.bar{width:100%;max-width:44px;background:linear-gradient(180deg,#35b5a2,var(--brand2));border-radius:10px 10px 4px 4px;min-height:8px}
+.bar-col span{font-size:.78rem;color:var(--muted);font-weight:650}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:#f2f7f5;border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.15rem;color:var(--brand)}
+.stat span{font-size:.8rem;color:var(--muted)}
+
+/* Planos */
+.plan-grid{display:grid;gap:14px}
+@media(min-width:760px){.plan-grid{grid-template-columns:1fr 1fr}}
+.plan{border:2px solid var(--line);border-radius:var(--radius);padding:20px;background:#fff;position:relative}
+.plan.featured{border-color:var(--brand2);box-shadow:var(--shadow)}
+.plan .badge{position:absolute;top:-12px;right:16px;background:var(--accent);color:#3a2a00;font-weight:800;font-size:.78rem;border-radius:999px;padding:4px 11px}
+.plan h3{margin:0 0 2px}
+.price{font-size:1.7rem;font-weight:850;color:var(--brand);margin:8px 0 2px}
+.price small{font-size:.9rem;color:var(--muted);font-weight:650}
+.plan ul{margin:12px 0 16px;padding-left:20px;color:var(--muted)}
+.plan li{margin:5px 0}
+
+/* Navegação inferior */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:none}
+nav.tabs.show{display:block}
+nav.tabs .inner{max-width:520px;margin:0 auto;display:grid;grid-auto-flow:column}
+nav.tabs button{background:none;border:0;padding:10px 4px 12px;color:var(--muted);font-size:.8rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button .ic{font-size:20px;line-height:1}
+nav.tabs button.on{color:var(--brand2)}
+
+/* Modal */
+.modal-back{position:fixed;inset:0;background:rgba(8,25,23,.62);z-index:80;display:none;align-items:flex-end;justify-content:center;padding:0}
+.modal-back.show{display:flex}
+.modal{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px}
+@media(min-width:620px){.modal-back{align-items:center;padding:20px}.modal{border-radius:22px}}
+.modal h3{margin:0 0 6px;font-size:1.15rem}
+.video-box{aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin:14px 0}
+.video-box iframe,.video-box video{width:100%;height:100%;border:0;display:block}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:92px;z-index:90;background:var(--brand);color:#fff;
+  padding:12px 18px;border-radius:999px;font-weight:700;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:26px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<div class="proto-banner" role="note">⚠ Protótipo demonstrativo — dados ilustrativos · cobrança simulada, nenhum pagamento real</div>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo">
+      <div class="logo-mark" aria-hidden="true">🏋️</div>
+      <div>
+        <h1>Gm Personal</h1>
+        <p>Treino com vídeo, direto no celular</p>
+      </div>
+    </div>
+    <div class="session" id="sessionBox">
+      <div><b id="sessionName">—</b><span id="sessionRole">—</span></div>
+      <button class="btn ghost" id="logoutBtn" type="button">Trocar perfil</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ENTRADA -->
+  <section class="view active" id="view-home" aria-label="Entrada">
+    <div class="card">
+      <span class="tag illus">Demonstração</span>
+      <h2 style="margin-top:10px">Como você quer entrar?</h2>
+      <p class="muted">Login demonstrativo, sem senha e sem nenhum dado pessoal. Na versão real, professor e aluno entram com conta própria — aluno por convite do professor.</p>
+      <div class="profile-grid">
+        <button class="profile-card" type="button" data-enter="professor">
+          <div class="icon" aria-hidden="true">🧑‍🏫</div>
+          <h3>Sou professor</h3>
+          <p>Alunos, montagem de treino com vídeo, galeria por categoria e planos.</p>
+        </button>
+        <button class="profile-card" type="button" data-enter="aluno">
+          <div class="icon" aria-hidden="true">🏃</div>
+          <h3>Sou aluno</h3>
+          <p>Treino do dia com vídeos e acompanhamento da evolução.</p>
+        </button>
+      </div>
+      <p class="small muted" style="margin-top:14px">Também dá para ver a <a href="#" id="seePlansHome">tela de planos</a> sem entrar, incluindo o Plano Solo de R$ 19,90/mês.</p>
+    </div>
+    <div class="notice">
+      <strong>O que este protótipo mostra:</strong> a arquitetura da Fase 1 — perfis separados, treino com vídeo por link externo, galeria por categoria, evolução do aluno e planos com cobrança simulada. Sem banco de dados e sem pagamento real nesta demonstração.
+    </div>
+  </section>
+
+  <!-- PROFESSOR: ALUNOS -->
+  <section class="view" id="view-alunos" aria-label="Alunos">
+    <div class="card">
+      <span class="tag illus">Dados ilustrativos</span>
+      <h2 style="margin-top:10px">Meus alunos</h2>
+      <p class="muted small">Nomes fictícios, só para demonstrar a tela. Na versão real, cada professor enxerga apenas os próprios alunos.</p>
+      <div id="studentList"></div>
+    </div>
+    <div class="card">
+      <h3>Convite de aluno</h3>
+      <p class="muted small">Na versão real, o aluno entra por convite e cria a própria senha. Aqui o botão só demonstra o fluxo.</p>
+      <button class="btn secondary block" type="button" id="inviteBtn">Gerar convite demonstrativo</button>
+      <p class="small muted" id="inviteOut" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- PROFESSOR: MONTAR TREINO -->
+  <section class="view" id="view-montar" aria-label="Montar treino">
+    <div class="card">
+      <h2>Montar treino</h2>
+      <p class="muted small">Escolha o aluno, adicione exercícios da galeria ou pelo formulário e ajuste séries e repetições.</p>
+      <div class="field">
+        <label for="workoutStudent">Aluno (ilustrativo)</label>
+        <select id="workoutStudent"></select>
+      </div>
+      <div class="field">
+        <label for="workoutName">Nome do treino</label>
+        <input id="workoutName" type="text" value="Treino A — Pernas e glúteos" maxlength="60">
+      </div>
+      <h3 style="margin-top:18px">Exercícios do treino</h3>
+      <div id="workoutList"></div>
+      <div class="notice" id="workoutSummary" aria-live="polite"></div>
+      <button class="btn block" type="button" id="saveWorkoutBtn" style="margin-top:14px">Salvar treino (demonstração)</button>
+    </div>
+
+    <div class="card">
+      <h3>Adicionar exercício manualmente</h3>
+      <div class="field">
+        <label for="newExName">Nome do exercício</label>
+        <input id="newExName" type="text" placeholder="Ex.: Agachamento livre" maxlength="60">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="newExSets">Séries</label>
+          <input id="newExSets" type="number" min="1" max="10" value="3" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="newExReps">Repetições</label>
+          <input id="newExReps" type="text" value="12" maxlength="12" placeholder="12 ou 40s">
+        </div>
+      </div>
+      <div class="field">
+        <label for="newExVideo">Link externo do vídeo (opcional)</label>
+        <input id="newExVideo" type="url" placeholder="Cole um link do YouTube para incorporar" inputmode="url">
+        <p class="small muted">Se colar um link do YouTube, o vídeo é incorporado na demonstração. Nenhum arquivo é enviado.</p>
+      </div>
+      <button class="btn secondary block" type="button" id="addExBtn">Adicionar ao treino</button>
+    </div>
+  </section>
+
+  <!-- GALERIA -->
+  <section class="view" id="view-galeria" aria-label="Galeria de exercícios">
+    <div class="card">
+      <h2>Galeria de exercícios</h2>
+      <p class="muted small">Por categoria, com vídeo de exemplo. Na versão real, o professor usa a própria galeria: upload, categorias e link externo.</p>
+      <div class="chips" id="catChips" role="group" aria-label="Filtrar por categoria"></div>
+      <div class="ex-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- ALUNO: TREINO DO DIA -->
+  <section class="view" id="view-hoje" aria-label="Treino do dia">
+    <div class="card">
+      <span class="tag">Treino do dia</span>
+      <h2 style="margin-top:10px" id="todayTitle">Treino A — Pernas e glúteos</h2>
+      <p class="muted small">Toque no ▶ para ver o vídeo de exemplo de cada exercício. Marque ao concluir.</p>
+      <div class="progress" aria-hidden="true"><i id="todayBar" style="width:0%"></i></div>
+      <p class="small muted" id="todayProgress" aria-live="polite">0 de 0 exercícios concluídos</p>
+    </div>
+    <div class="ex-grid" id="todayGrid"></div>
+  </section>
+
+  <!-- ALUNO: EVOLUÇÃO -->
+  <section class="view" id="view-evolucao" aria-label="Evolução">
+    <div class="card">
+      <span class="tag illus">Dados ilustrativos</span>
+      <h2 style="margin-top:10px">Minha evolução</h2>
+      <p class="muted small">Treinos concluídos por semana (exemplo). Na versão real, entra também anamnese e avaliação física com evolução.</p>
+      <div class="bars" id="evoBars" aria-label="Gráfico de treinos por semana"></div>
+      <div class="stats">
+        <div class="stat"><b>18</b><span>treinos no mês</span></div>
+        <div class="stat"><b>5 sem.</b><span>de sequência</span></div>
+        <div class="stat"><b>-2,4 kg</b><span>desde o início*</span></div>
+      </div>
+      <p class="small muted">* Valor ilustrativo. Dado de saúde na versão real segue LGPD, com acesso restrito ao aluno e ao professor dele.</p>
+    </div>
+  </section>
+
+  <!-- PLANOS -->
+  <section class="view" id="view-planos" aria-label="Planos">
+    <div class="card">
+      <h2>Planos</h2>
+      <p class="muted small">Cobrança <strong>simulada</strong> nesta demonstração: nenhum pagamento real, nenhum dado de cartão. Na versão real, a recorrência roda na conta do dono da plataforma (ex.: Pix Automático), e o dinheiro cai direto nela.</p>
+    </div>
+    <div class="plan-grid" id="planGrid"></div>
+    <div class="notice warn" style="margin-top:16px">
+      <strong>Mensalidade do aluno:</strong> na versão real, o professor cobra o aluno pela plataforma e o valor cai na conta do professor. Aqui, tudo é apenas demonstração visual do fluxo.
+    </div>
+  </section>
+
+  <footer>
+    Gm Personal · Protótipo demonstrativo com dados ilustrativos<br>
+    Feito para demonstrar a Fase 1: perfis, treino com vídeo, galeria, evolução e planos.
+  </footer>
+</main>
+
+<nav class="tabs" id="tabs" aria-label="Navegação principal">
+  <div class="inner" id="tabsInner"></div>
+</nav>
+
+<!-- Modal genérico -->
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">—</h3>
+    <div id="modalBody"></div>
+    <div id="modalActions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ---------- Dados ilustrativos (fictícios, rotulados na tela) ---------- */
+var STUDENTS = [
+  { name: "Aluna Ilustrativa 01", goal: "Hipertrofia · Treino A/B/C", adherence: 86, last: "hoje" },
+  { name: "Aluno Ilustrativo 02", goal: "Emagrecimento · 4x/semana", adherence: 72, last: "ontem" },
+  { name: "Aluna Ilustrativa 03", goal: "Condicionamento · 3x/semana", adherence: 94, last: "hoje" },
+  { name: "Aluno Ilustrativo 04", goal: "Força · Treino A/B", adherence: 58, last: "há 3 dias" }
+];
+
+var CATEGORIES = ["Todos", "Pernas", "Peito", "Costas", "Braços", "Core", "Cardio"];
+
+var EXERCISES = [
+  { name: "Agachamento livre", cat: "Pernas", muscle: "Quadríceps e glúteos", dur: "0:45", sets: 4, reps: "10", tone: "" },
+  { name: "Leg press 45°", cat: "Pernas", muscle: "Quadríceps", dur: "0:38", sets: 3, reps: "12", tone: "alt1" },
+  { name: "Supino reto com halteres", cat: "Peito", muscle: "Peitoral maior", dur: "0:52", sets: 4, reps: "10", tone: "alt3" },
+  { name: "Crucifixo na máquina", cat: "Peito", muscle: "Peitoral", dur: "0:41", sets: 3, reps: "12", tone: "" },
+  { name: "Puxada frontal", cat: "Costas", muscle: "Dorsal", dur: "0:47", sets: 4, reps: "10", tone: "alt1" },
+  { name: "Remada baixa", cat: "Costas", muscle: "Costas médias", dur: "0:44", sets: 3, reps: "12", tone: "alt3" },
+  { name: "Rosca direta", cat: "Braços", muscle: "Bíceps", dur: "0:36", sets: 3, reps: "12", tone: "alt2" },
+  { name: "Tríceps na polia", cat: "Braços", muscle: "Tríceps", dur: "0:39", sets: 3, reps: "12", tone: "" },
+  { name: "Prancha abdominal", cat: "Core", muscle: "Core completo", dur: "0:30", sets: 3, reps: "40s", tone: "alt1" },
+  { name: "Elevação de pernas", cat: "Core", muscle: "Abdômen inferior", dur: "0:42", sets: 3, reps: "15", tone: "alt3" },
+  { name: "Esteira intervalada", cat: "Cardio", muscle: "Condicionamento", dur: "1:10", sets: 1, reps: "15 min", tone: "alt2" },
+  { name: "Bike ergométrica", cat: "Cardio", muscle: "Condicionamento", dur: "0:58", sets: 1, reps: "12 min", tone: "" }
+];
+
+var PLANS = [
+  { name: "Grátis", price: "R$ 0", per: "para começar", featured: false,
+    items: ["1 aluno ativo", "Montagem de treino com vídeo", "Galeria por categoria"],
+    cta: "Começar grátis (simulado)" },
+  { name: "Trial Professor", price: "14 dias", per: "grátis, sem cartão", featured: false,
+    items: ["Alunos ilimitados no teste", "Todos os recursos do plano pago", "Sem cobrança ao final sem confirmação"],
+    cta: "Testar 14 dias (simulado)" },
+  { name: "Professor Pro", price: "R$ 49,90", per: "/mês · valor ilustrativo", featured: true, badge: "Mais escolhido",
+    items: ["Alunos ilimitados", "Cobrança da mensalidade do aluno", "Página pública “Quero treinar”", "Anamnese e avaliação física"],
+    cta: "Assinar (cobrança simulada)" },
+  { name: "Plano Solo", price: "R$ 19,90", per: "/mês · aluno sem personal", featured: false,
+    items: ["Treino padrão de 5 dias/semana", "Vídeos em todos os exercícios", "Evolução acompanhada no app", "Pix Automático na versão real"],
+    cta: "Assinar Solo (simulado)" }
+];
+
+/* Vídeo de exemplo (arquivo público de demonstração) — substituível pelo link do exercício */
+var SAMPLE_VIDEO = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
+
+/* ---------- Estado ---------- */
+var state = {
+  role: null,
+  category: "Todos",
+  workout: [
+    { name: "Agachamento livre", sets: 4, reps: "10", video: "" },
+    { name: "Leg press 45°", sets: 3, reps: "12", video: "" },
+    { name: "Prancha abdominal", sets: 3, reps: "40s", video: "" }
+  ],
+  done: {}
+};
+
+/* ---------- Utilidades ---------- */
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+var toastTimer = null;
+function toast(msg) {
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+}
+function youtubeId(url) {
+  if (!url) return null;
+  var m = String(url).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : null;
+}
+
+/* ---------- Modal ---------- */
+function openModal(title, bodyHtml, actions) {
+  $("modalTitle").textContent = title;
+  $("modalBody").innerHTML = bodyHtml;
+  var box = $("modalActions");
+  box.innerHTML = "";
+  (actions || [{ label: "Fechar", cls: "secondary" }]).forEach(function (a) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn " + (a.cls || "");
+    b.textContent = a.label;
+    b.addEventListener("click", function () {
+      if (a.onClick) a.onClick();
+      if (!a.keepOpen) closeModal();
+    });
+    box.appendChild(b);
+  });
+  $("modalBack").classList.add("show");
+}
+function closeModal() {
+  $("modalBack").classList.remove("show");
+  $("modalBody").innerHTML = ""; /* para vídeo incorporado */
+}
+$("modalBack").addEventListener("click", function (e) {
+  if (e.target === $("modalBack")) closeModal();
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") closeModal();
+});
+
+function playExercise(name, videoUrl) {
+  var id = youtubeId(videoUrl);
+  var media = id
+    ? '<div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(id) +
+      '" title="Vídeo do exercício" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>' +
+      '<p class="small muted">Vídeo incorporado do link externo informado.</p>'
+    : '<div class="video-box"><video controls playsinline preload="metadata" src="' + SAMPLE_VIDEO + '"></video></div>' +
+      '<p class="small muted">Vídeo de exemplo só para demonstrar o reprodutor. Na versão real, aqui entra o vídeo do exercício: upload do professor, galeria ou link externo.</p>';
+  openModal(name, media);
+}
+
+/* ---------- Navegação ---------- */
+var TABS = {
+  professor: [
+    { view: "alunos", icon: "👥", label: "Alunos" },
+    { view: "montar", icon: "📋", label: "Montar treino" },
+    { view: "galeria", icon: "🎬", label: "Galeria" },
+    { view: "planos", icon: "💳", label: "Planos" }
+  ],
+  aluno: [
+    { view: "hoje", icon: "🏋️", label: "Treino do dia" },
+    { view: "galeria", icon: "🎬", label: "Galeria" },
+    { view: "evolucao", icon: "📈", label: "Evolução" },
+    { view: "planos", icon: "💳", label: "Planos" }
+  ]
+};
+
+function showView(view) {
+  document.querySelectorAll("section.view").forEach(function (s) {
+    s.classList.toggle("active", s.id === "view-" + view);
+  });
+  document.querySelectorAll("#tabsInner button").forEach(function (b) {
+    b.classList.toggle("on", b.getAttribute("data-view") === view);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function enter(role) {
+  state.role = role;
+  $("sessionBox").classList.add("show");
+  $("sessionName").textContent = role === "professor" ? "Professor (demonstração)" : "Aluno (demonstração)";
+  $("sessionRole").textContent = role === "professor"
+    ? "Perfil do personal trainer · dados ilustrativos"
+    : "Perfil do aluno · dados ilustrativos";
+  var inner = $("tabsInner");
+  inner.innerHTML = "";
+  TABS[role].forEach(function (t) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("data-view", t.view);
+    b.innerHTML = '<span class="ic" aria-hidden="true">' + t.icon + "</span>" + esc(t.label);
+    b.addEventListener("click", function () { showView(t.view); });
+    inner.appendChild(b);
+  });
+  $("tabs").classList.add("show");
+  showView(TABS[role][0].view);
+  toast(role === "professor" ? "Você entrou como professor (demonstração)" : "Você entrou como aluno (demonstração)");
+}
+
+function logout() {
+  state.role = null;
+  $("sessionBox").classList.remove("show");
+  $("tabs").classList.remove("show");
+  showView("home");
+}
+
+document.querySelectorAll("[data-enter]").forEach(function (b) {
+  b.addEventListener("click", function () { enter(b.getAttribute("data-enter")); });
+});
+$("logoutBtn").addEventListener("click", logout);
+$("seePlansHome").addEventListener("click", function (e) {
+  e.preventDefault();
+  if (!state.role) enter("aluno");
+  showView("planos");
+});
+
+/* ---------- Professor: alunos ---------- */
+function initials(name) {
+  return name.split(" ").filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase();
+}
+function renderStudents() {
+  $("studentList").innerHTML = STUDENTS.map(function (s) {
+    return '<div class="student">' +
+      '<div class="avatar" aria-hidden="true">' + esc(initials(s.name)) + "</div>" +
+      '<div class="grow"><b>' + esc(s.name) + ' <span class="tag illus">ilustrativo</span></b>' +
+      '<span class="small muted">' + esc(s.goal) + " · último treino " + esc(s.last) + "</span>" +
+      '<div class="progress"><i style="width:' + s.adherence + '%"></i></div>' +
+      '<span class="small muted">Adesão ' + s.adherence + "% (exemplo)</span></div>" +
+      '<button class="btn secondary small" type="button" data-student="' + esc(s.name) + '">Treino</button>' +
+      "</div>";
+  }).join("");
+  document.querySelectorAll("[data-student]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      $("workoutStudent").value = b.getAttribute("data-student");
+      showView("montar");
+      toast("Montando treino para " + b.getAttribute("data-student"));
+    });
+  });
+  $("workoutStudent").innerHTML = STUDENTS.map(function (s) {
+    return '<option value="' + esc(s.name) + '">' + esc(s.name) + "</option>";
+  }).join("");
+}
+$("inviteBtn").addEventListener("click", function () {
+  var code = "DEMO-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+  $("inviteOut").textContent = "Convite demonstrativo gerado: " + code +
+    " — na versão real, o aluno usa o convite e cria a própria senha. Nada foi enviado.";
+});
+
+/* ---------- Galeria ---------- */
+function exerciseCard(ex, opts) {
+  opts = opts || {};
+  var doneBtn = opts.checkable
+    ? '<button class="btn ' + (state.done[ex.name] ? "secondary" : "") + ' small" type="button" data-done="' + esc(ex.name) + '">' +
+      (state.done[ex.name] ? "✓ Concluído" : "Marcar concluído") + "</button>"
+    : "";
+  var addBtn = opts.addable
+    ? '<button class="btn secondary small" type="button" data-add="' + esc(ex.name) + '">+ Adicionar ao treino</button>'
+    : "";
+  return '<article class="ex">' +
+    '<div class="thumb ' + esc(ex.tone || "") + '">' +
+      '<span class="cat">' + esc(ex.cat) + "</span>" +
+      '<button class="play" type="button" data-play="' + esc(ex.name) + '" aria-label="Ver vídeo de ' + esc(ex.name) + '">▶</button>' +
+      '<span class="dur">' + esc(ex.dur) + "</span>" +
+    "</div>" +
+    '<div class="ex-body"><h4>' + esc(ex.name) + "</h4>" +
+      "<p>" + esc(ex.muscle) + " · " + ex.sets + " séries × " + esc(ex.reps) + "</p>" +
+      '<div class="ex-actions">' +
+        '<button class="btn small" type="button" data-play="' + esc(ex.name) + '">Ver vídeo</button>' +
+        addBtn + doneBtn +
+      "</div>" +
+    "</div></article>";
+}
+
+function bindExerciseButtons(root) {
+  root.querySelectorAll("[data-play]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var name = b.getAttribute("data-play");
+      var item = state.workout.filter(function (w) { return w.name === name; })[0];
+      playExercise(name, item ? item.video : "");
+    });
+  });
+  root.querySelectorAll("[data-add]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var ex = EXERCISES.filter(function (e) { return e.name === b.getAttribute("data-add"); })[0];
+      if (!ex) return;
+      state.workout.push({ name: ex.name, sets: ex.sets, reps: ex.reps, video: "" });
+      renderWorkout(); renderToday();
+      toast(ex.name + " adicionado ao treino");
+    });
+  });
+  root.querySelectorAll("[data-done]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var name = b.getAttribute("data-done");
+      state.done[name] = !state.done[name];
+      renderToday();
+    });
+  });
+}
+
+function renderGallery() {
+  $("catChips").innerHTML = CATEGORIES.map(function (c) {
+    return '<button class="chip' + (state.category === c ? " on" : "") + '" type="button" data-cat="' + esc(c) + '">' + esc(c) + "</button>";
+  }).join("");
+  document.querySelectorAll("[data-cat]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.category = b.getAttribute("data-cat");
+      renderGallery();
+    });
+  });
+  var list = EXERCISES.filter(function (e) {
+    return state.category === "Todos" || e.cat === state.category;
+  });
+  $("galleryGrid").innerHTML = list.map(function (ex) {
+    return exerciseCard(ex, { addable: state.role === "professor" });
+  }).join("");
+  bindExerciseButtons($("galleryGrid"));
+}
+
+/* ---------- Montagem de treino ---------- */
+function renderWorkout() {
+  var box = $("workoutList");
+  if (!state.workout.length) {
+    box.innerHTML = '<div class="empty">Nenhum exercício ainda.<br>Adicione pela galeria ou pelo formulário abaixo.</div>';
+  } else {
+    box.innerHTML = state.workout.map(function (w, i) {
+      return '<div class="workout-item">' +
+        '<div class="num">' + (i + 1) + "</div>" +
+        '<div class="grow"><b>' + esc(w.name) + "</b>" +
+        '<span class="small muted">' + w.sets + " séries × " + esc(w.reps) +
+        (w.video ? " · vídeo externo incorporado" : " · vídeo de exemplo") + "</span></div>" +
+        '<button class="btn secondary small" type="button" data-wplay="' + i + '">▶ Vídeo</button>' +
+        '<button class="icon-btn" type="button" data-remove="' + i + '" aria-label="Remover ' + esc(w.name) + '">✕</button>' +
+        "</div>";
+    }).join("");
+  }
+  box.querySelectorAll("[data-remove]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var removed = state.workout.splice(Number(b.getAttribute("data-remove")), 1)[0];
+      renderWorkout(); renderToday();
+      toast((removed ? removed.name : "Exercício") + " removido");
+    });
+  });
+  box.querySelectorAll("[data-wplay]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var w = state.workout[Number(b.getAttribute("data-wplay"))];
+      if (w) playExercise(w.name, w.video);
+    });
+  });
+  var totalSets = state.workout.reduce(function (acc, w) { return acc + Number(w.sets || 0); }, 0);
+  $("workoutSummary").innerHTML = "<strong>Resumo:</strong> " + state.workout.length +
+    " exercício(s) · " + totalSets + " séries no total · aluno: " +
+    esc($("workoutStudent").value || "—") + " (ilustrativo)";
+}
+
+$("addExBtn").addEventListener("click", function () {
+  var name = $("newExName").value.trim();
+  if (!name) { toast("Escreva o nome do exercício"); $("newExName").focus(); return; }
+  var sets = Math.max(1, Math.min(10, Number($("newExSets").value) || 3));
+  var reps = $("newExReps").value.trim() || "12";
+  var video = $("newExVideo").value.trim();
+  state.workout.push({ name: name, sets: sets, reps: reps, video: video });
+  $("newExName").value = ""; $("newExVideo").value = "";
+  renderWorkout(); renderToday();
+  toast(name + " adicionado ao treino");
+});
+
+$("saveWorkoutBtn").addEventListener("click", function () {
+  if (!state.workout.length) { toast("Adicione pelo menos um exercício"); return; }
+  var name = $("workoutName").value.trim() || "Treino sem nome";
+  $("todayTitle").textContent = name;
+  renderToday();
+  openModal("Treino salvo (demonstração)",
+    "<p><strong>" + esc(name) + "</strong> para " + esc($("workoutStudent").value) +
+    ", com " + state.workout.length + " exercício(s).</p>" +
+    '<p class="muted">Nesta demonstração nada é gravado em servidor: o treino aparece na tela “Treino do dia” do perfil Aluno. Na versão real, ele é salvo no banco com isolamento por professor e o aluno recebe no celular.</p>',
+    [
+      { label: "Ver como aluno", cls: "", onClick: function () { enter("aluno"); } },
+      { label: "Continuar montando", cls: "secondary" }
+    ]);
+});
+$("workoutStudent").addEventListener("change", renderWorkout);
+
+/* ---------- Aluno: treino do dia e evolução ---------- */
+function renderToday() {
+  var grid = $("todayGrid");
+  if (!state.workout.length) {
+    grid.innerHTML = '<div class="card empty">Nenhum treino montado ainda.<br>Entre como professor e monte um treino para ver aqui.</div>';
+  } else {
+    grid.innerHTML = state.workout.map(function (w) {
+      var base = EXERCISES.filter(function (e) { return e.name === w.name; })[0] ||
+        { name: w.name, cat: "Personalizado", muscle: "Exercício do professor", dur: "0:45", tone: "alt3" };
+      return exerciseCard(
+        { name: w.name, cat: base.cat, muscle: base.muscle, dur: base.dur, sets: w.sets, reps: w.reps, tone: base.tone },
+        { checkable: true }
+      );
+    }).join("");
+  }
+  bindExerciseButtons(grid);
+  var total = state.workout.length;
+  var doneCount = state.workout.filter(function (w) { return state.done[w.name]; }).length;
+  $("todayProgress").textContent = doneCount + " de " + total + " exercícios concluídos" +
+    (total && doneCount === total ? " — treino completo, parabéns! 🎉" : "");
+  $("todayBar").style.width = (total ? Math.round(doneCount / total * 100) : 0) + "%";
+}
+
+function renderEvolution() {
+  var weeks = [
+    { label: "Sem 1", value: 3 }, { label: "Sem 2", value: 4 },
+    { label: "Sem 3", value: 4 }, { label: "Sem 4", value: 5 },
+    { label: "Sem 5", value: 5 }
+  ];
+  var max = Math.max.apply(null, weeks.map(function (w) { return w.value; }));
+  $("evoBars").innerHTML = weeks.map(function (w) {
+    var h = Math.round(w.value / max * 100);
+    return '<div class="bar-col"><span>' + w.value + '</span>' +
+      '<div class="bar" style="height:' + h + '%" title="' + w.value + ' treinos"></div>' +
+      "<span>" + esc(w.label) + "</span></div>";
+  }).join("");
+}
+
+/* ---------- Planos e cobrança simulada ---------- */
+function renderPlans() {
+  $("planGrid").innerHTML = PLANS.map(function (p) {
+    return '<article class="plan' + (p.featured ? " featured" : "") + '">' +
+      (p.badge ? '<span class="badge">' + esc(p.badge) + "</span>" : "") +
+      "<h3>" + esc(p.name) + "</h3>" +
+      '<div class="price">' + esc(p.price) + " <small>" + esc(p.per) + "</small></div>" +
+      "<ul>" + p.items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" +
+      '<button class="btn ' + (p.featured ? "" : "secondary") + ' block" type="button" data-plan="' + esc(p.name) + '">' +
+      esc(p.cta) + "</button></article>";
+  }).join("");
+  document.querySelectorAll("[data-plan]").forEach(function (b) {
+    b.addEventListener("click", function () { simulateCheckout(b.getAttribute("data-plan")); });
+  });
+}
+
+function simulateCheckout(planName) {
+  var plan = PLANS.filter(function (p) { return p.name === planName; })[0];
+  if (!plan) return;
+  openModal("Cobrança simulada — " + plan.name,
+    '<div class="notice warn"><strong>Nenhum pagamento real.</strong> Esta tela só demonstra o fluxo de assinatura. Não pedimos cartão, Pix nem qualquer dado de pagamento.</div>' +
+    '<p style="margin-top:14px"><strong>Plano:</strong> ' + esc(plan.name) + "<br>" +
+    "<strong>Valor:</strong> " + esc(plan.price) + " " + esc(plan.per) + "</p>" +
+    '<p class="muted">Na versão real: a assinatura é criada na conta do dono da plataforma (ex.: Pix Automático no Asaas, em nome dele), o dinheiro cai direto nessa conta e o sistema só recebe o aviso de pagamento para liberar o acesso.</p>',
+    [
+      { label: "Confirmar assinatura simulada", cls: "", onClick: function () {
+          toast("Assinatura simulada do plano " + plan.name + " confirmada ✓");
+        } },
+      { label: "Cancelar", cls: "secondary" }
+    ]);
+}
+
+/* ---------- Inicialização ---------- */
+renderStudents();
+renderGallery();
+renderWorkout();
+renderToday();
+renderEvolution();
+renderPlans();
+showView("home");
+</script>
+</body>
+</html>
